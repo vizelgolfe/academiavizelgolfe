@@ -142,7 +142,7 @@
     var btn = $('#f-submit'); btn.disabled = true; btn.textContent = t('f_sending');
     enviar(dados).then(function (r) {
       if (r.modo === 'mailto') { showErr(t('f_mailto')); btn.disabled = false; btn.textContent = t('f_submit'); return; }
-      var ref = refDe(r.id); $('#f-ref').textContent = ref;
+      var ref = refDe(r.id); $('#f-ref').textContent = ref; ultimo = { d: dados, ref: ref };
       var avisa = emailAuto(dados, ref);
       var mn = $('#f-mailnote'); mn.classList.toggle('hidden', !avisa); if (avisa) mn.textContent = t('f_mailnote', { mail: dados.email });
       form.classList.add('hidden'); $('#f-ok').classList.remove('hidden');
@@ -172,9 +172,28 @@
       return true;
     } catch (e) { return false; }
   }
+  // Comprovativo para guardar/imprimir: monta uma folha própria (1 página) e imprime só essa.
+  var ultimo = null;
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   $('#f-print').addEventListener('click', function () {
+    if (!ultimo) return;
+    var d = ultimo.d, quando = new Date().toLocaleString(lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : 'en-GB');
+    var g = grupoDe(d.idade);
+    var sh = document.getElementById('print-sheet'); if (sh) sh.remove();
+    sh = document.createElement('div'); sh.id = 'print-sheet';
+    sh.innerHTML = '<div class="ps-head"><img src="imgs/logo.png" alt=""><div><b>Academia Vizelgolfe</b><span>academiavizelgolfe.org</span></div></div>' +
+      '<h1>' + esc(t('p_title')) + '</h1>' +
+      '<div class="ps-ref"><span>' + esc(t('p_ref')) + '</span><strong>' + esc(ultimo.ref) + '</strong></div>' +
+      '<table>' +
+      '<tr><th>' + esc(t('p_when')) + '</th><td>' + esc(quando) + '</td></tr>' +
+      '<tr><th>' + esc(t('p_guardian')) + '</th><td>' + esc(d.nome) + '</td></tr>' +
+      '<tr><th>' + esc(t('p_contact')) + '</th><td>' + esc(d.email) + ' · ' + esc(d.telefone) + '</td></tr>' +
+      '<tr><th>' + esc(t('p_youth')) + '</th><td>' + esc(t('p_age', { n: d.idade })) + (g ? ' · ' + esc(g.id + ' — ' + t(g.k + '_n')) : '') + '</td></tr>' +
+      '</table><p class="ps-note">' + esc(t('p_note')) + '</p><p class="ps-start">' + esc(t('p_start')) + '</p>' +
+      '<p class="ps-foot">' + esc(CFG.email) + ' · ' + esc(CFG.telefone) + '</p>';
+    document.body.appendChild(sh);
     document.body.classList.add('print-receipt');
-    var fim = function () { document.body.classList.remove('print-receipt'); window.removeEventListener('afterprint', fim); };
+    var fim = function () { document.body.classList.remove('print-receipt'); var x = document.getElementById('print-sheet'); if (x) x.remove(); window.removeEventListener('afterprint', fim); };
     window.addEventListener('afterprint', fim); window.print();
   });
   if (!CFG.preinscricoesAbertas) { $('#insc-card').classList.add('hidden'); }

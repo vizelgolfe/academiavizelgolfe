@@ -318,7 +318,23 @@ footer{background:var(--navy-deep);color:rgba(255,255,255,.7);padding:56px 0 22p
 .f-mailnote{max-width:46ch;margin:8px auto;color:#2b3350;font-size:.95rem;font-weight:600}
 .btn-ghost-dark{margin-top:10px;background:transparent;border:2px solid var(--navy);color:var(--navy);padding:11px 22px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit}
 .btn-ghost-dark:hover{background:var(--navy);color:#fff}
-@media print{body.print-receipt *{visibility:hidden!important}
- body.print-receipt #f-ok,body.print-receipt #f-ok *{visibility:visible!important}
- body.print-receipt #f-ok{position:absolute;left:0;top:0;width:100%;padding:40px}
- body.print-receipt #f-print,body.print-receipt .snow,body.print-receipt #natal-fab{display:none!important}}
+#print-sheet{display:none}
+@media print{
+ body.print-receipt{background:#fff!important;margin:0}
+ body.print-receipt>*:not(#print-sheet){display:none!important}
+ body.print-receipt #print-sheet{display:block;font-family:Arial,Helvetica,sans-serif;color:#0d1b4b;font-weight:700;padding:14mm 16mm;max-width:180mm;margin:0 auto;page-break-after:avoid}
+ #print-sheet .ps-head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0d1b4b;padding-bottom:12px}
+ #print-sheet .ps-head img{width:70px;height:70px}
+ #print-sheet .ps-head b{display:block;font-size:22px}
+ #print-sheet .ps-head span{font-size:13px}
+ #print-sheet h1{font-size:26px;margin:22px 0 14px}
+ #print-sheet .ps-ref{border:3px solid #0d1b4b;border-radius:10px;padding:12px 18px;display:inline-block;margin-bottom:18px}
+ #print-sheet .ps-ref span{font-size:14px;display:block}
+ #print-sheet .ps-ref strong{font-size:34px;letter-spacing:.1em}
+ #print-sheet table{width:100%;border-collapse:collapse;font-size:16px}
+ #print-sheet th,#print-sheet td{border:1.5px solid #0d1b4b;padding:9px 12px;text-align:left;vertical-align:top}
+ #print-sheet th{width:38%;background:#eee}
+ #print-sheet .ps-note{margin-top:18px;font-size:14px;line-height:1.5}
+ #print-sheet .ps-start{font-size:16px;margin-top:10px}
+ #print-sheet .ps-foot{margin-top:24px;font-size:13px;border-top:2px solid #0d1b4b;padding-top:8px}
+}
