@@ -140,8 +140,11 @@
     var g = grupoDe(idade);
     var dados = { nome: nome, email: email, telefone: tel, idade: idade, grupo: g.id };
     var btn = $('#f-submit'); btn.disabled = true; btn.textContent = t('f_sending');
-    enviar(dados).then(function (modo) {
-      if (modo === 'mailto') { showErr(t('f_mailto')); btn.disabled = false; btn.textContent = t('f_submit'); return; }
+    enviar(dados).then(function (r) {
+      if (r.modo === 'mailto') { showErr(t('f_mailto')); btn.disabled = false; btn.textContent = t('f_submit'); return; }
+      var ref = refDe(r.id); $('#f-ref').textContent = ref;
+      var avisa = emailAuto(dados, ref);
+      var mn = $('#f-mailnote'); mn.classList.toggle('hidden', !avisa); if (avisa) mn.textContent = t('f_mailnote', { mail: dados.email });
       form.classList.add('hidden'); $('#f-ok').classList.remove('hidden');
     }).catch(function () {
       showErr(t('f_fail', { mail: CFG.email })); btn.disabled = false; btn.textContent = t('f_submit');
@@ -151,13 +154,29 @@
   // Tenta o Firebase; se ainda não estiver configurado, abre o email já preenchido.
   function enviar(d) {
     return import('./get-backend.js').then(function (m) { return m.getBackend(); }).catch(function () { return null; }).then(function (B) {
-      if (B && B.createPreinscricao) return B.createPreinscricao(d).then(function () { return 'ok'; });
+      if (B && B.createPreinscricao) return B.createPreinscricao(d).then(function (id) { return { modo: 'ok', id: id }; });
       var assunto = 'Pré-inscrição Academia Vizelgolfe';
       var corpo = 'Encarregado de educação: ' + d.nome + '\nEmail: ' + d.email + '\nTelemóvel: ' + d.telefone + '\nIdade do jovem: ' + d.idade + ' (Grupo ' + d.grupo + ')\n\nAceito que a Academia use estes dados apenas para me contactar sobre a pré-inscrição.';
       window.location.href = 'mailto:' + CFG.email + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
-      return 'mailto';
+      return { modo: 'mailto' };
     });
   }
+  // Referência curta para a família (VG-XXXXXX), derivada do identificador do pedido.
+  function refDe(id) { return 'VG-' + (String(id || '') + 'XXXXXX').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase(); }
+  // Email automático via Google Apps Script. Não bloqueia nada: se falhar, o pedido já está gravado.
+  function emailAuto(d, ref) {
+    if (!CFG.emailAviso || typeof fetch !== 'function') return false;
+    try {
+      fetch(CFG.emailAviso, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ref: ref, nome: d.nome, email: d.email, telefone: d.telefone, idade: d.idade, grupo: d.grupo, lang: lang }) }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  $('#f-print').addEventListener('click', function () {
+    document.body.classList.add('print-receipt');
+    var fim = function () { document.body.classList.remove('print-receipt'); window.removeEventListener('afterprint', fim); };
+    window.addEventListener('afterprint', fim); window.print();
+  });
   if (!CFG.preinscricoesAbertas) { $('#insc-card').classList.add('hidden'); }
 
   /* ── Partilha e contactos ── */

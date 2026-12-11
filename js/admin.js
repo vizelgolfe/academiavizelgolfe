@@ -171,7 +171,7 @@ function cartaoPre(p) {
     } }, 'Apagar'));
   return el('div', { class: 'item' },
     el('div', {}, el('h3', {}, p.nome),
-      el('div', { class: 'meta' }, p.email + ' · ' + p.telefone + ' · ' + fmtDataHora(p.criadoEm)),
+      el('div', { class: 'meta' }, 'VG-' + (String(p.id) + 'XXXXXX').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() + ' · ' + p.email + ' · ' + p.telefone + ' · ' + fmtDataHora(p.criadoEm)),
       el('div', { style: 'margin-top:8px' },
         el('span', { class: 'tag info' }, 'Jovem com ' + p.idade + ' anos'),
         el('span', { class: 'tag info' }, GRUPOS_NOME[p.grupo] || ('Grupo ' + p.grupo)),

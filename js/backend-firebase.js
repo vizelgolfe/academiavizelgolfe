@@ -109,7 +109,7 @@ export const backend = {
   },
   // Pré-inscrição pública (sem login): só dados mínimos do encarregado + idade do jovem.
   async createPreinscricao(p) {
-    await addDoc(collection(db, 'preinscricoes'), {
+    const ref = await addDoc(collection(db, 'preinscricoes'), {
       nome: p.nome,
       email: p.email,
       telefone: p.telefone,
@@ -119,6 +119,7 @@ export const backend = {
       consentimento: { versao: CONFIG.consentVersion, aceiteEm: serverTimestamp(), tratamentoDados: true },
       criadoEm: serverTimestamp()
     });
+    return ref.id;
   },
   async markEmailVerified() {
     const u = auth.currentUser; if (!u) return;

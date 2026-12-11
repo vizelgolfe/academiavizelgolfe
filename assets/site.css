@@ -310,3 +310,15 @@ footer{background:var(--navy-deep);color:rgba(255,255,255,.7);padding:56px 0 22p
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .js .reveal{opacity:1;transform:none}
 }
+
+/* comprovativo da pré-inscrição */
+.f-ref{margin:14px auto 6px;padding:12px 16px;border:1.5px dashed var(--gold);border-radius:12px;display:inline-block;color:var(--navy);font-weight:700}
+.f-ref strong{display:inline-block;margin-left:8px;font-family:'Playfair Display',serif;font-size:1.5rem;letter-spacing:.08em}
+.f-ref small{display:block;font-weight:600;font-size:.8rem;opacity:.75;margin-top:2px}
+.f-mailnote{max-width:46ch;margin:8px auto;color:#2b3350;font-size:.95rem;font-weight:600}
+.btn-ghost-dark{margin-top:10px;background:transparent;border:2px solid var(--navy);color:var(--navy);padding:11px 22px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-ghost-dark:hover{background:var(--navy);color:#fff}
+@media print{body.print-receipt *{visibility:hidden!important}
+ body.print-receipt #f-ok,body.print-receipt #f-ok *{visibility:visible!important}
+ body.print-receipt #f-ok{position:absolute;left:0;top:0;width:100%;padding:40px}
+ body.print-receipt #f-print,body.print-receipt .snow,body.print-receipt #natal-fab{display:none!important}}

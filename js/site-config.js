@@ -18,6 +18,10 @@ window.SITE_CONFIG = {
   // Endereço do site (usado nas partilhas)
   url: 'https://academiavizelgolfe.org/',
 
+  // Email automático de confirmação (Google Apps Script — ver APPS-SCRIPT/LEIA-ME.txt).
+  // Cole aqui o endereço "Web app" que termina em /exec. Vazio = sem email automático.
+  emailAviso: 'https://script.google.com/macros/s/AKfycbygBD7dlHNgrElgfSUlAojga6-GYFVNsOVvAYalD8C8_Q4IHkmLrBzHsxN9vp6Bj_fldg/exec',
+
   // Pré-inscrições: true = formulário aberto
   preinscricoesAbertas: true
 };
