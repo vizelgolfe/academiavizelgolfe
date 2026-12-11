@@ -306,14 +306,42 @@ function formTurma(t, holder) {
 }
 
 // ── Conteúdos ─────────────────────────────────────────────────
+// Importa um ficheiro .json com conteúdos prontos (regras, direitos, código de conduta, etc.) para a turma "Geral".
+// Cada conteúdo tem uma "chave": importar outra vez atualiza o mesmo conteúdo em vez de o duplicar.
+function botaoImportar() {
+  const input = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none', 'aria-label': 'Ficheiro de conteúdos' });
+  input.addEventListener('change', async () => {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const lista = Array.isArray(j.conteudos) ? j.conteudos : [];
+      if (!lista.length) throw new Error('Ficheiro sem conteúdos.');
+      for (const c of lista) {
+        if (!/^[a-z0-9-]{2,40}$/.test(c.chave || '') || !TIPOS[c.tipo] || !c.titulo || String(c.titulo).length > 150 || String(c.texto || '').length > 20000) throw new Error('Conteúdo inválido: ' + (c.titulo || c.chave || '?'));
+      }
+      if (!confirm('Vais publicar ' + lista.length + ' conteúdos na turma "Geral" (visível a todas as famílias aprovadas). Continuar?')) return;
+      if (!turmas.some(t => t.id === 'geral')) await B.adminSaveTurma('geral', { nome: 'Geral', descricao: 'Informação para todas as famílias da Academia.', criadoEm: Date.now() });
+      const base = Date.now();
+      for (let i = 0; i < lista.length; i++) {
+        const c = lista[i];
+        await B.adminImportConteudo('geral', 'ini-' + c.chave, { tipo: c.tipo, titulo: String(c.titulo), texto: String(c.texto || ''), ficheiros: [], criadoEm: base - i * 1000, atualizadoEm: base });
+      }
+      turmaConteudos = 'geral';
+      toast(lista.length + ' conteúdos publicados na turma Geral.'); await recarregar();
+    } catch (e) { toast(e && e.message && !e.code ? e.message : erroPT(e), 'err'); }
+  });
+  return el('span', {}, input, el('button', { class: 'btn ghost', type: 'button', onclick: () => input.click() }, 'Importar conteúdos (ficheiro)'));
+}
+
 function vConteudos() {
   const box = el('div');
-  if (!turmas.length) { box.append(nota('warn', 'Cria primeiro uma turma (separador "Turmas").')); return box; }
+  if (!turmas.length) { box.append(nota('warn', 'Cria primeiro uma turma (separador "Turmas"), ou importa já os conteúdos iniciais: '), el('div', { class: 'toolbar' }, botaoImportar())); return box; }
   if (!turmas.some(t => t.id === turmaConteudos)) turmaConteudos = turmas[0].id;
   const sel = el('select', { 'aria-label': 'Turma', onchange: () => { turmaConteudos = sel.value; desenhar(); } },
     turmas.map(t => el('option', { value: t.id, selected: t.id === turmaConteudos ? true : null }, t.nome || t.id)));
   const formHolder = el('div'); const lista = el('div', { class: 'list' }, el('div', { class: 'spinner', role: 'status' }));
-  box.append(el('div', { class: 'toolbar' }, el('div', { class: 'field', style: 'margin:0;min-width:220px' }, sel), el('div', { class: 'grow' }),
+  box.append(el('div', { class: 'toolbar' }, el('div', { class: 'field', style: 'margin:0;min-width:220px' }, sel), el('div', { class: 'grow' }), botaoImportar(),
     el('button', { class: 'btn', onclick: () => formHolder.replaceChildren(formConteudo(null, formHolder)) }, '+ Novo conteúdo')), formHolder, lista);
   B.listConteudos(turmaConteudos).then(cs => {
     if (!cs.length) { lista.replaceChildren(el('div', { class: 'empty' }, 'Esta turma ainda não tem conteúdos.')); return; }

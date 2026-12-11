@@ -171,6 +171,11 @@ export const backend = {
     const r = await addDoc(collection(db, 'turmas', turmaId, 'conteudos'), { ...data, criadoEm: now, atualizadoEm: now });
     return r.id;
   },
+  // Importação de conteúdos com identificador fixo (voltar a importar atualiza, não duplica).
+  async adminImportConteudo(turmaId, id, data) {
+    await setDoc(doc(db, 'turmas', turmaId, 'conteudos', id), data, { merge: true });
+    return id;
+  },
   async adminDeleteConteudo(turmaId, id, ficheiros) {
     for (const f of (ficheiros || [])) { try { await deleteObject(ref(storage, f.path)); } catch (e) { /* já não existe */ } }
     await deleteDoc(doc(db, 'turmas', turmaId, 'conteudos', id));
