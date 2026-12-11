@@ -1,0 +1,39 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'gestao.vizelgolfe@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function perfil() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function aprovada() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && perfil().estado == 'aprovado';
+    }
+
+    // Ficheiros de cada turma: só famílias aprovadas dessa turma (ou da "geral") e a administração
+    match /turmas/{tid}/{allPaths=**} {
+      allow read: if isAdmin() || (aprovada() && (tid == 'geral' || tid in perfil().turmas));
+
+      allow create, update: if isAdmin()
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)|application/pdf');
+
+      allow delete: if isAdmin();
+    }
+
+    // Tudo o resto: bloqueado
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

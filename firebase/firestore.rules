@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Funções auxiliares ───────────────────────────────────
+    function signedIn() { return request.auth != null; }
+
+    // Administração: só a conta Google da gestão, com email verificado.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'gestao.vizelgolfe@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function myDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Família aprovada E com email confirmado
+    function isApproved() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && myDoc().estado == 'aprovado';
+    }
+
+    // Só vê a turma "geral" e as turmas que a administração lhe atribuiu
+    function canSeeTurma(tid) {
+      return tid == 'geral' || tid in myDoc().turmas;
+    }
+
+    // ── Famílias (pedidos de acesso) ─────────────────────────
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // Criar o próprio pedido: sempre "pendente", sem turmas, com consentimento válido
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','email','telefone','filhos','estado','turmas','emailVerificado','consentimento','criadoEm'])
+        && request.resource.data.keys().hasAll(['nome','email','telefone','filhos','estado','turmas','consentimento','criadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 30
+        && request.resource.data.filhos is list
+        && request.resource.data.filhos.size() >= 1 && request.resource.data.filhos.size() <= 6
+        && request.resource.data.estado == 'pendente'
+        && request.resource.data.turmas is list && request.resource.data.turmas.size() == 0
+        && request.resource.data.get('emailVerificado', false) == false
+        && request.resource.data.consentimento.keys().hasOnly(['versao','aceiteEm','tratamentoDados','fotos'])
+        && request.resource.data.consentimento.tratamentoDados == true
+        && request.resource.data.consentimento.fotos is bool
+        && request.resource.data.consentimento.versao is string
+        && request.resource.data.consentimento.aceiteEm == request.time
+        && request.resource.data.criadoEm == request.time;
+
+      // A família só pode mudar o telemóvel e marcar o email como confirmado
+      // (e só se o token realmente diz que está confirmado). Estado/turmas: só admin.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['telefone','emailVerificado'])
+            && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 30
+            && (request.resource.data.get('emailVerificado', false) == resource.data.get('emailVerificado', false)
+                || (request.resource.data.get('emailVerificado', false) == true && request.auth.token.email_verified == true)));
+
+      allow delete: if isAdmin();
+    }
+
+    // ── Pré-inscrições (formulário público do site, sem login) ──
+    // Qualquer pessoa pode CRIAR (com dados mínimos e validados); só a gestão lê, altera ou apaga.
+    match /preinscricoes/{pid} {
+      allow create: if request.resource.data.keys().hasOnly(['nome','email','telefone','idade','grupo','estado','consentimento','criadoEm'])
+        && request.resource.data.keys().hasAll(['nome','email','telefone','idade','grupo','estado','consentimento','criadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.telefone is string
+        && request.resource.data.telefone.size() >= 6 && request.resource.data.telefone.size() <= 30
+        && request.resource.data.idade is int
+        && request.resource.data.idade >= 7 && request.resource.data.idade <= 16
+        && request.resource.data.grupo in ['I','II','III','IV']
+        && request.resource.data.estado == 'novo'
+        && request.resource.data.consentimento.keys().hasOnly(['versao','aceiteEm','tratamentoDados'])
+        && request.resource.data.consentimento.tratamentoDados == true
+        && request.resource.data.consentimento.versao is string
+        && request.resource.data.consentimento.aceiteEm == request.time
+        && request.resource.data.criadoEm == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ── Turmas e conteúdos ───────────────────────────────────
+    match /turmas/{tid} {
+      allow get: if isAdmin() || (isApproved() && canSeeTurma(tid));
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+
+      match /conteudos/{cid} {
+        allow read: if isAdmin() || (isApproved() && canSeeTurma(tid));
+        allow write: if isAdmin();
+      }
+    }
+
+    // Tudo o resto: bloqueado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
