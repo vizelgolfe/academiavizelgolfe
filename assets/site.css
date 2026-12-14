@@ -177,6 +177,14 @@ section{padding:110px 0}
 .jogo-panel dl{display:grid;grid-template-columns:1fr auto;gap:10px 14px;margin-bottom:18px}
 .jogo-panel dt{color:rgba(255,255,255,.7);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
 .jogo-panel dd{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;color:var(--gold-light);text-align:right;font-variant-numeric:tabular-nums}
+.jogo-name{font-family:'Playfair Display',serif;font-weight:900;font-size:1.25rem;color:#fff;margin-bottom:14px;line-height:1.2}
+.jg-card{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0 0 14px}
+.jg-cell{display:flex;align-items:center;justify-content:center;height:30px;border-radius:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.55);font-weight:700;font-size:.8rem;border:1px solid transparent}
+.jg-cell.now{border-color:var(--gold);color:#fff}
+.jg-cell.par{background:rgba(255,255,255,.22);color:#fff}
+.jg-cell.under{background:var(--gold);color:var(--navy)}
+.jg-cell.hio{background:linear-gradient(135deg,#f6e3a1,#e8b84b);color:var(--navy);box-shadow:0 0 0 2px #fff inset}
+.jg-cell.over{background:rgba(143,160,200,.32);color:#fff}
 .jogo-msg{min-height:3.2em;font-weight:600;color:var(--gold-pale);margin-bottom:14px}
 .jogo-panel .btn-gold,.jogo-panel .btn-outline{width:100%;padding:13px 16px;margin-top:8px;font-size:.78rem}
 
