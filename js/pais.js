@@ -78,9 +78,10 @@ function renderEntrada(tab) {
   }
   defs.forEach(([k, label]) => tabs.append(el('button', { class: 'tab', role: 'tab', 'data-t': k, onclick: () => show(k) }, label)));
   setApp(el('div', { class: 'narrow' },
-    el('span', { class: 'eyebrow' }, 'Para encarregados de educação'),
+    el('span', { class: 'eyebrow' }, 'Encarregados de educação e treinadores'),
     el('h1', {}, 'Área reservada'),
     el('p', { class: 'lead' }, 'Turmas, métodos, técnicas, regras, mapas de circuitos, fotos e documentos da Academia. O acesso é aprovado pela Academia.'),
+    el('p', { class: 'muted', style: 'margin:-4px 0 12px' }, 'Equipa da administração? ', el('a', { href: 'admin.html' }, 'Entrar no painel de administração'), '.'),
     !CONFIG.pedidosAbertos ? nota('info', 'Os pedidos de acesso estão fechados de momento. Se já tens conta, entra abaixo; caso contrário contacta ', el('a', { href: 'mailto:' + CONFIG.contactoPublico }, CONFIG.contactoPublico), '.') : null,
     el('div', { class: 'card' }, tabs, holder)));
   show(tab);
@@ -122,7 +123,7 @@ function renderPedido({ comConta }) {
   setApp(el('div', { class: 'narrow' },
     el('span', { class: 'eyebrow' }, 'Quase lá'),
     el('h1', {}, 'Completar pedido de acesso'),
-    el('p', { class: 'lead' }, 'A tua conta já existe, falta indicar os dados do educando para a Academia aprovar o acesso.'),
+    el('p', { class: 'lead' }, 'A tua conta já existe, falta indicar quem és e os teus dados para a Academia aprovar o acesso.'),
     el('div', { class: 'card' }, construirPedido({ comConta }))));
 }
 
@@ -134,6 +135,10 @@ function construirPedido({ comConta }) {
   const pass2 = el('input', { id: 'p-pass2', type: 'password', autocomplete: 'new-password' });
   const filhosBox = el('div');
   const msg = el('div');
+  let perfil = 'encarregado';
+  const rEnc = el('input', { type: 'radio', name: 'perfil', value: 'encarregado', checked: true });
+  const rTre = el('input', { type: 'radio', name: 'perfil', value: 'treinador' });
+  const cTr = el('input', { type: 'checkbox', id: 'c-tr' });
   const cConsent = el('input', { type: 'checkbox', id: 'c-dados' });
   const cEnc = el('input', { type: 'checkbox', id: 'c-enc' });
   const cFotos = el('input', { type: 'checkbox', id: 'c-fotos' });
@@ -146,32 +151,49 @@ function construirPedido({ comConta }) {
     const d = el('input', { type: 'date', 'data-f': 'nasc' });
     const box = el('div', { class: 'child' },
       el('div', { class: 'child-head' }, el('strong', {}, 'Educando ' + idx),
-        idx > 1 ? el('button', { type: 'button', class: 'btn danger sm', onclick: () => { box.remove(); renumerar(); } }, 'Remover') : null),
+        el('button', { type: 'button', class: 'btn danger sm', onclick: () => { box.remove(); renumerar(); } }, 'Remover')),
       el('div', { class: 'row2' },
         el('div', { class: 'field' }, el('label', {}, 'Nome completo'), n),
         el('div', { class: 'field' }, el('label', {}, 'Data de nascimento'), d)));
     filhosBox.append(box);
   }
   function renumerar() { $$('.child', filhosBox).forEach((c, i) => c.querySelector('strong').textContent = 'Educando ' + (i + 1)); }
-  addFilho();
+  // O educando é opcional: pode indicar-se já ou mais tarde, em contacto com a Academia.
+  const blocoEnc = el('div', {},
+    el('h3', { style: 'margin-top:10px' }, 'Educando(s) (opcional)'),
+    el('p', { class: 'muted', style: 'margin:0 0 8px' }, 'Se já tens um educando a inscrever, indica-o aqui. Se não, deixa em branco: a Academia associa-o mais tarde.'),
+    filhosBox,
+    el('button', { type: 'button', class: 'btn ghost sm', onclick: addFilho }, '+ Adicionar educando'));
+  const lblEnc = el('label', { class: 'check' }, cEnc, el('span', {}, 'Declaro que sou o encarregado de educação do(s) menor(es) indicado(s) e que os dados prestados são verdadeiros.'));
+  const lblTr = el('label', { class: 'check hidden' }, cTr, el('span', {}, 'Declaro que sou treinador ou monitor da Academia Vizelgolfe e que os dados prestados são verdadeiros.'));
+  const lblFotos = el('label', { class: 'check' }, cFotos, el('span', {}, el('em', {}, '(Opcional)'), ' Autorizo que o meu educando apareça em fotografias e vídeos da Academia partilhados nesta área reservada. Posso retirar esta autorização a qualquer momento.'));
+  const nomeLbl = el('label', { for: 'p-nome' }, 'Nome do encarregado de educação');
+  function mudarPerfil(v) {
+    perfil = v; const tr = v === 'treinador';
+    blocoEnc.classList.toggle('hidden', tr); lblEnc.classList.toggle('hidden', tr); lblFotos.classList.toggle('hidden', tr); lblTr.classList.toggle('hidden', !tr);
+    nomeLbl.textContent = tr ? 'O teu nome completo' : 'Nome do encarregado de educação';
+  }
+  rEnc.addEventListener('change', () => mudarPerfil('encarregado')); rTre.addEventListener('change', () => mudarPerfil('treinador'));
 
   const f = el('form', { novalidate: true },
-    el('div', { class: 'field' }, el('label', { for: 'p-nome' }, 'Nome do encarregado de educação'), nome),
+    el('h3', { style: 'margin-top:0' }, 'Quem és?'),
+    el('div', { class: 'row2' },
+      el('label', { class: 'check' }, rEnc, el('span', {}, el('strong', {}, 'Encarregado de educação'))),
+      el('label', { class: 'check' }, rTre, el('span', {}, el('strong', {}, 'Treinador / monitor')))),
+    el('div', { class: 'field' }, nomeLbl, nome),
     el('div', { class: 'row2' },
       el('div', { class: 'field' }, el('label', { for: 'p-email' }, 'Email'), email),
       el('div', { class: 'field' }, el('label', { for: 'p-tel' }, 'Telemóvel'), tel)),
     comConta ? el('div', { class: 'row2' },
       el('div', { class: 'field' }, el('label', { for: 'p-pass' }, 'Palavra-passe'), pass, el('span', { class: 'hint' }, 'Mínimo 8 caracteres.')),
       el('div', { class: 'field' }, el('label', { for: 'p-pass2' }, 'Repetir palavra-passe'), pass2)) : null,
-    el('h3', { style: 'margin-top:10px' }, 'Educando(s)'),
-    filhosBox,
-    el('button', { type: 'button', class: 'btn ghost sm', onclick: addFilho }, '+ Adicionar outro educando'),
+    blocoEnc,
     el('h3', { style: 'margin-top:22px' }, 'Consentimentos'),
-    el('label', { class: 'check' }, cEnc, el('span', {}, 'Declaro que sou o encarregado de educação do(s) menor(es) indicado(s) e que os dados prestados são verdadeiros.')),
+    lblEnc, lblTr,
     el('label', { class: 'check' }, cConsent, el('span', {}, 'Li a ', el('a', { href: 'privacidade.html', target: '_blank', rel: 'noopener' }, 'Política de Privacidade'), ' e consinto no tratamento dos dados pessoais meus e do(s) meu(s) educando(s) para efeitos de inscrição e funcionamento da Academia.')),
-    el('label', { class: 'check' }, cFotos, el('span', {}, el('em', {}, '(Opcional)'), ' Autorizo que o meu educando apareça em fotografias e vídeos da Academia partilhados nesta área reservada. Posso retirar esta autorização a qualquer momento.')),
+    lblFotos,
     msg, btn,
-    el('p', { class: 'muted', style: 'margin-top:12px' }, 'Depois de enviares o pedido, a Academia analisa-o e aprova o acesso à turma do teu educando.'));
+    el('p', { class: 'muted', style: 'margin-top:12px' }, 'Depois de enviares o pedido, a Academia analisa-o e aprova o acesso.'));
 
   f.addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -181,11 +203,12 @@ function construirPedido({ comConta }) {
     const dados = {
       nome: nome.value.trim().replace(/\s+/g, ' '),
       telefone: tel.value.trim(),
-      filhos: $$('.child', filhosBox).map(c => ({
+      perfil,
+      filhos: perfil === 'treinador' ? [] : $$('.child', filhosBox).map(c => ({
         nome: $('[data-f=nome]', c).value.trim().replace(/\s+/g, ' '),
         nascimento: $('[data-f=nasc]', c).value
       })),
-      fotos: cFotos.checked
+      fotos: perfil === 'treinador' ? false : cFotos.checked
     };
     btn.disabled = true; btn.textContent = 'A enviar…';
     busy = true;
@@ -204,14 +227,14 @@ function construirPedido({ comConta }) {
   });
 
   function validar() {
-    if (nome.value.trim().length < 3) return 'Indica o nome completo do encarregado de educação.';
+    if (nome.value.trim().length < 3) return perfil === 'treinador' ? 'Indica o teu nome completo.' : 'Indica o nome completo do encarregado de educação.';
     if (!emailValido(email.value.trim())) return 'O email não é válido.';
     if (tel.value.replace(/\D/g, '').length < 9) return 'Indica um número de telemóvel válido (pelo menos 9 dígitos).';
     if (comConta) {
       if (pass.value.length < 8) return 'A palavra-passe tem de ter pelo menos 8 caracteres.';
       if (pass.value !== pass2.value) return 'As palavras-passe não coincidem.';
     }
-    const kids = $$('.child', filhosBox);
+    const kids = perfil === 'treinador' ? [] : $$('.child', filhosBox);
     for (let i = 0; i < kids.length; i++) {
       const n = $('[data-f=nome]', kids[i]).value.trim();
       const d = $('[data-f=nasc]', kids[i]).value;
@@ -221,7 +244,8 @@ function construirPedido({ comConta }) {
       if (!(idade >= 0)) return `Educando ${i + 1}: data de nascimento inválida.`;
       if (idade < CONFIG.idadeMin || idade > CONFIG.idadeMax) return `Educando ${i + 1}: a Academia é para idades entre 7 e 16 anos (idade indicada: ${idade}).`;
     }
-    if (!cEnc.checked) return 'Tens de declarar que és o encarregado de educação.';
+    if (perfil === 'treinador' && !cTr.checked) return 'Tens de declarar que és treinador ou monitor da Academia.';
+    if (perfil === 'encarregado' && kids.length && !cEnc.checked) return 'Tens de declarar que és o encarregado de educação.';
     if (!cConsent.checked) return 'Para continuar é necessário consentir no tratamento dos dados (Política de Privacidade).';
     return '';
   }
@@ -253,7 +277,7 @@ function renderPendente() {
   setApp(el('div', { class: 'card narrow center' },
     el('div', { class: 'big-icon' }, '⏳'),
     el('h1', {}, 'Pedido a aguardar aprovação'),
-    el('p', { class: 'lead' }, 'Recebemos o teu pedido, ', el('strong', {}, profile.nome), '. A Academia vai analisá-lo e associar-te à turma do teu educando.'),
+    el('p', { class: 'lead' }, 'Recebemos o teu pedido, ', el('strong', {}, profile.nome), '. A Academia vai analisá-lo e dar-te acesso.'),
     nota('info', 'Quando o acesso for aprovado, basta voltares a entrar nesta página. Podemos também contactar-te por email.'),
     el('div', { style: 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px' },
       el('button', { class: 'btn', onclick: route }, 'Verificar estado'),
@@ -284,11 +308,11 @@ function desenharPainel() {
   const cab = el('div', { class: 'welcome' },
     el('span', { class: 'eyebrow' }, 'Área reservada'),
     el('h1', {}, 'Olá, ' + (profile.nome || '').split(' ')[0]),
-    el('p', {}, 'Conteúdos da Academia para o(s) teu(s) educando(s).'),
-    el('div', { class: 'kids' }, kids));
+    el('p', {}, profile.perfil === 'treinador' ? 'Conteúdos da Academia para as tuas turmas.' : 'Conteúdos da Academia para o(s) teu(s) educando(s).'),
+    profile.perfil === 'treinador' ? el('div', { class: 'kids' }, el('span', { class: 'chip' }, '🧑‍🏫 Treinador')) : el('div', { class: 'kids' }, kids));
 
   if (!s.turmas.length) {
-    setApp(cab, el('div', { class: 'empty' }, 'Ainda não há turmas disponíveis para a tua conta. A Academia irá associar-te à turma do teu educando.'), blocoDados());
+    setApp(cab, el('div', { class: 'empty' }, 'Ainda não há turmas disponíveis para a tua conta. A Academia irá associar-te às turmas certas.'), blocoDados());
     return;
   }
   const turma = s.turmas.find(t => t.id === s.turma) || s.turmas[0];

@@ -103,7 +103,7 @@ function cartaoPedido(u) {
   const c = u.consentimento || {};
   const btnOk = el('button', { class: 'btn sm', onclick: async () => {
     const sel = $$('input:checked', checks).map(i => i.value);
-    if (!sel.length) { toast('Seleciona pelo menos uma turma.', 'err'); return; }
+    if (!sel.length && !confirm('Não escolheste nenhuma turma: só vai ver a turma Geral. Continuar?')) return;
     if (!u.emailVerificado && !confirm('Este email ainda não foi confirmado pelo encarregado. Aprovar mesmo assim? (Só terá acesso depois de confirmar o email.)')) return;
     btnOk.disabled = true;
     try {
@@ -119,7 +119,7 @@ function cartaoPedido(u) {
   } }, 'Recusar');
   return el('div', { class: 'item' },
     el('div', {},
-      el('h3', {}, u.nome),
+      el('h3', {}, u.nome, el('span', { class: 'tag ' + (u.perfil === 'treinador' ? 'warn' : 'info'), style: 'margin-left:8px' }, u.perfil === 'treinador' ? 'Treinador' : 'Encarregado de educação')),
       el('div', { class: 'meta' }, u.email + ' · ' + (u.telefone || 'sem telemóvel') + ' · pedido em ' + fmtDataHora(u.criadoEm)),
       el('div', { style: 'margin:8px 0' },
         el('span', { class: 'tag ' + (u.emailVerificado ? 'ok' : 'warn') }, u.emailVerificado ? 'Email confirmado' : 'Email por confirmar'),
@@ -222,7 +222,7 @@ function vFamilias() {
     } }, 'Apagar dados'));
     list.append(el('div', { class: 'item' },
       el('div', {},
-        el('h3', {}, u.nome),
+        el('h3', {}, u.nome, el('span', { class: 'tag ' + (u.perfil === 'treinador' ? 'warn' : 'info'), style: 'margin-left:8px' }, u.perfil === 'treinador' ? 'Treinador' : 'Encarregado de educação')),
         el('div', { class: 'meta' }, u.email + ' · ' + (u.telefone || '—')),
         el('div', { style: 'margin:6px 0' },
           el('span', { class: 'tag ' + (c.fotos ? 'ok' : 'info') }, c.fotos ? 'Fotos autorizadas' : 'Fotos NÃO autorizadas')),
