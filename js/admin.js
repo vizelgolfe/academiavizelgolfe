@@ -311,16 +311,21 @@ function formTurma(t, holder) {
 function botaoImportar() {
   return el('button', { class: 'btn ghost', type: 'button', onclick: async () => {
     try {
-      const { CONTEUDOS_INICIAIS: lista } = await import('./conteudos-iniciais.js');
-      if (!confirm('Vais publicar ' + lista.length + ' conteúdos na turma "Geral" (visível a todas as famílias aprovadas). Continuar?')) return;
+      const { CONTEUDOS_INICIAIS: todos } = await import('./conteudos-iniciais.js');
+      // Cada conteúdo vai para a sua turma ("geral" se não indicar nenhuma). Turmas que não existem são saltadas (menos a Geral, que é criada).
+      const existe = id => id === 'geral' || turmas.some(t => t.id === id);
+      const lista = todos.filter(c => existe(c.turma || 'geral'));
+      const saltados = [...new Set(todos.filter(c => !existe(c.turma || 'geral')).map(c => c.turma))];
+      const nTurmas = new Set(lista.map(c => c.turma || 'geral')).size;
+      if (!confirm('Vais publicar ' + lista.length + ' conteúdos em ' + nTurmas + ' turma(s). Os que já existirem são atualizados, não duplicados. Continuar?')) return;
       if (!turmas.some(t => t.id === 'geral')) await B.adminSaveTurma('geral', { nome: 'Geral', descricao: 'Informação para todas as famílias da Academia.', criadoEm: Date.now() });
-      const base = Date.now();
-      for (let i = 0; i < lista.length; i++) {
-        const c = lista[i];
-        await B.adminImportConteudo('geral', 'ini-' + c.chave, { tipo: c.tipo, titulo: c.titulo, texto: c.texto, ficheiros: [], criadoEm: base - i * 1000, atualizadoEm: base });
+      const base = Date.now(); const idx = {};
+      for (const c of lista) {
+        const tid = c.turma || 'geral'; idx[tid] = (idx[tid] || 0) + 1;
+        await B.adminImportConteudo(tid, 'ini-' + c.chave, { tipo: c.tipo, titulo: c.titulo, texto: c.texto, ficheiros: [], criadoEm: base - idx[tid] * 1000, atualizadoEm: base });
       }
       turmaConteudos = 'geral';
-      toast(lista.length + ' conteúdos publicados na turma Geral.'); await recarregar();
+      toast(lista.length + ' conteúdos publicados em ' + nTurmas + ' turma(s).' + (saltados.length ? ' Turmas não encontradas: ' + saltados.join(', ') + '.' : '')); await recarregar();
     } catch (e) { toast(erroPT(e), 'err'); }
   } }, 'Carregar conteúdos iniciais');
 }

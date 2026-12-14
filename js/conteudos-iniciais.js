@@ -1,5 +1,6 @@
 // Conteúdos iniciais da Área Reservada (turma "Geral"), publicados com um clique no admin.
 // Texto retirado do Documento Executivo v6 e da Declaração de Consentimento v4.
+// Itens com "turma" vão para essa turma (grupo-i-descoberta, ...); os restantes vão para "geral".
 export const CONTEUDOS_INICIAIS = [
  {
   "chave": "bem-vindos",
@@ -60,5 +61,95 @@ export const CONTEUDOS_INICIAIS = [
   "tipo": "aviso",
   "titulo": "Como falar com a Academia",
   "texto": "Para dúvidas, ausências, alterações de saúde ou qualquer situação com o seu educando, use os canais formais:\n\n• Email: gestao.vizelgolfe@gmail.com\n• Telemóvel: 962 013 432\n• Site: academiavizelgolfe.org\n\nPedimos que não use outros canais para tratar de assuntos dos jovens. Assim todas as famílias são atendidas com o mesmo cuidado."
+ },
+ {
+  "chave": "faq",
+  "tipo": "aviso",
+  "titulo": "Perguntas frequentes",
+  "texto": "• Quanto custa? Nada. A participação é totalmente gratuita para as famílias.\n• Quando começa? A Academia arranca em 1 de março de 2027.\n• Para que idades? Dos 7 aos 16 anos, em 4 grupos por idade.\n• Onde é? No campo de Vizela.\n• Com que frequência? A frequência base é quinzenal, ajustável a semanal ou mensal conforme a evolução de cada jovem.\n• Em que grupo fica o meu educando? Pela idade: Grupo I (7–9), Grupo II (10–12), Grupo III (13–14) e Grupo IV (15–16).\n• Já posso inscrever? A pré-inscrição está aberta no site. A inscrição formal e a confirmação da vaga dependem das validações das entidades envolvidas e da credenciação dos monitores. A Academia contacta cada família para os passos seguintes.\n• E os dados de saúde? Tratam-se em papel, na inscrição formal. Nunca por este site.\n• E as fotografias? Só são captadas e publicadas com autorização escrita do encarregado de educação, que pode ser retirada a qualquer momento.\n• Como falo com a Academia? gestao.vizelgolfe@gmail.com · 962 013 432"
+ },
+ {
+  "chave": "i-treino",
+  "tipo": "metodo",
+  "titulo": "Grupo I — Descoberta: o que vamos trabalhar",
+  "texto": "GRUPO I — DESCOBERTA · 7 a 9 anos\nObjetivo: despertar o amor pelo minigolfe e desenvolver a motricidade de base.\n\nO QUE VAMOS TRABALHAR\n• Exploração livre e supervisionada das pistas\n• Coordenação motora global e óculo-manual\n• Introdução ao putter: como segurar e posicionar o corpo\n• Primeiros rolamentos da bola, sem pressão de resultado\n\nSessões de 45–60 min · máx. 6 jovens por monitor\n\nCOMO É UMA SESSÃO\n1. Ativação (10 min): aquecimento físico e rotina mental\n2. Técnica foco (25–40 min): exercício específico do ciclo quinzenal\n3. Jogo real (15–30 min): aplicação em contexto de jogo\n4. Revisão (5–10 min): feedback individual e coletivo",
+  "turma": "grupo-i-descoberta"
+ },
+ {
+  "chave": "i-dicas",
+  "tipo": "tecnica",
+  "titulo": "Grupo I — Descoberta: dicas pro",
+  "texto": "As dicas dos treinadores, em linguagem de jogo.\n\n• O PÊNDULO: o putter balança como o pêndulo de um relógio, para trás e para a frente, devagar e sempre ao mesmo ritmo.\n• AS MÃOS: seguram o putter com calma, sem apertar. Se os dedos ficam brancos, está a apertar demais.\n• OS OLHOS: ficam na bola até ela sair. Só depois se levanta a cabeça para ver para onde vai.\n• O CORPO QUIETO: pés firmes no chão. Quem se mexe são só os braços.\n• TACADA PEQUENA, BOLA CALMA: no início, pequeno e controlado vale mais do que forte.\n• PERDER FAZ PARTE: cada tacada falhada ensina alguma coisa. Pergunta: o que posso fazer diferente?\n\nJOGOS PARA FAZER EM CASA, SEM PRESSÃO\n• Rolar uma bola pelo chão para acertar num alvo (um copo, uma caixa).\n• A escada: rolar a bola para parar a 1, 2 e 3 passos de distância.\n• Equilíbrio num pé só durante 10 segundos, para ganhar firmeza.",
+  "turma": "grupo-i-descoberta"
+ },
+ {
+  "chave": "i-familias",
+  "tipo": "aviso",
+  "titulo": "Grupo I — Descoberta: para as famílias",
+  "texto": "A idade da descoberta pede brincadeira, não resultados.\n\n• Pergunte \"Divertiste-te?\" antes de perguntar \"Ganhaste?\".\n• Elogie o esforço e a coragem de tentar, e não apenas a pontaria.\n• Evite comparar o seu educando com os colegas.\n• Deixe a técnica para o monitor: corrigir na pista confunde as crianças.\n• Jogue com ele em casa os jogos das dicas, sem pressão.\n• Avise a Academia com antecedência de qualquer ausência, por gestao.vizelgolfe@gmail.com ou 962 013 432.",
+  "turma": "grupo-i-descoberta"
+ },
+ {
+  "chave": "ii-treino",
+  "tipo": "metodo",
+  "titulo": "Grupo II — Iniciação: o que vamos trabalhar",
+  "texto": "GRUPO II — INICIAÇÃO · 10 a 12 anos\nObjetivo: consolidar os fundamentos técnicos.\n\nO QUE VAMOS TRABALHAR\n• Grip, postura, alinhamento e posição da bola\n• Swing do putter: plano pendular e controlo de distância\n• Introdução à leitura de pista e rotinas pré-tacada\n\nSessões de 60–75 min · máx. 5 jovens por monitor\n\nCOMO É UMA SESSÃO\n1. Ativação (10 min): aquecimento físico e rotina mental\n2. Técnica foco (25–40 min): exercício específico do ciclo quinzenal\n3. Jogo real (15–30 min): aplicação em contexto de jogo\n4. Revisão (5–10 min): feedback individual e coletivo",
+  "turma": "grupo-ii-iniciacao"
+ },
+ {
+  "chave": "ii-dicas",
+  "tipo": "tecnica",
+  "titulo": "Grupo II — Iniciação: dicas pro",
+  "texto": "As dicas dos treinadores para quem já domina o básico.\n\nA ROTINA DE 4 PASSOS (sempre igual, antes de cada tacada)\n1. Ver: olha para a pista e escolhe a linha.\n2. Sentir: faz um movimento de ensaio com o ritmo que queres.\n3. Alinhar: pés, quadris e ombros paralelos à linha da bola.\n4. Jogar: respira, olha para a bola e faz o movimento sem pensar em mais nada.\n\n• GRIP E POSTURA: a face do putter fica perpendicular no impacto. Experimenta as variantes (Reverse Overlap, Cross-Handed e Claw) e escolhe com o monitor a que te dá mais controlo.\n• CONTROLO DE DISTÂNCIA: exercício da escada a 1 m, 2 m, 3 m, 5 m e 8 m. Conta quantas bolas param a menos de um palmo do alvo e tenta melhorar.\n• O RITMO: o mesmo tempo para trás e para a frente. Conta mentalmente \"um-dois\".\n• LEITURA DE PISTA: antes de jogar, observa onde a bola vai ressaltar e que linha escolhes.\n• DIÁRIO DO ATLETA: no fim de cada treino, escreve uma coisa que correu bem e uma a melhorar.",
+  "turma": "grupo-ii-iniciacao"
+ },
+ {
+  "chave": "ii-familias",
+  "tipo": "aviso",
+  "titulo": "Grupo II — Iniciação: para as famílias",
+  "texto": "Nesta fase aprende-se a técnica, e a técnica leva tempo.\n\n• Peça-lhe para lhe explicar a rotina de 4 passos. Quem sabe explicar, sabe fazer.\n• Incentive o diário do atleta: uma coisa boa e uma a melhorar.\n• Valorize o progresso, mesmo pequeno, e não apenas os resultados.\n• Não interfira nas decisões técnicas do monitor, nem durante as sessões.\n• Nunca faça comentários negativos em público sobre atletas, monitores ou árbitros.\n• Mantenha a escola como prioridade e comunique ausências com antecedência.",
+  "turma": "grupo-ii-iniciacao"
+ },
+ {
+  "chave": "iii-treino",
+  "tipo": "metodo",
+  "titulo": "Grupo III — Desenvolvimento: o que vamos trabalhar",
+  "texto": "GRUPO III — DESENVOLVIMENTO · 13 a 14 anos\nObjetivo: consolidar a técnica e iniciar a preparação competitiva.\n\nO QUE VAMOS TRABALHAR\n• Otimização do swing com correção individual\n• Estratégia de bola por tipo de pista (felt, betão, miniatura)\n• Preparação mental: foco, gestão do erro e concentração sob pressão\n\nSessões de 75–90 min · máx. 4 jovens por monitor\n\nCOMO É UMA SESSÃO\n1. Ativação (10 min): aquecimento físico e rotina mental\n2. Técnica foco (25–40 min): exercício específico do ciclo quinzenal\n3. Jogo real (15–30 min): aplicação em contexto de jogo\n4. Revisão (5–10 min): feedback individual e coletivo",
+  "turma": "grupo-iii-desenvolvimento"
+ },
+ {
+  "chave": "iii-dicas",
+  "tipo": "tecnica",
+  "titulo": "Grupo III — Desenvolvimento: dicas pro",
+  "texto": "As dicas dos treinadores para quem começa a pensar em competir.\n\n• ESTRATÉGIA DE BOLA: cada tipo de pista (felt, betão, miniatura) pede uma escolha de bola e uma abordagem diferentes. Fala com o monitor e anota o que funcionou em cada tipo.\n• LER A PISTA: observa os ângulos de ressalto, a escolha da linha, o efeito da superfície e da temperatura. Antes de uma pista nova, vê como a bola se comporta.\n• CORREÇÃO INDIVIDUAL: cada swing é único. Trabalha uma correção de cada vez, porque mudar tudo ao mesmo tempo atrapalha.\n• GESTÃO DO ERRO: depois de uma má tacada, respira fundo e pensa só na próxima. Erro visto, erro largado.\n• FOCO SOB PRESSÃO: a rotina pré-tacada é a mesma no primeiro buraco e no último. Quanto maior a pressão, mais a rotina ajuda.\n• VISUALIZAÇÃO: antes da tacada, vê a bola a fazer o trajeto até ao fim.\n• METAS DE PROCESSO: define metas que controlas (rotina, ritmo, decisão) e não apenas o score.",
+  "turma": "grupo-iii-desenvolvimento"
+ },
+ {
+  "chave": "iii-familias",
+  "tipo": "aviso",
+  "titulo": "Grupo III — Desenvolvimento: para as famílias",
+  "texto": "Entre os 13 e os 14 anos começa a pressão de querer ganhar. O seu apoio faz a diferença.\n\n• Depois do treino, pergunte \"O que aprendeste hoje?\" e não \"Quanto fizeste?\".\n• Ajude a ver o erro como parte do caminho. Falhar é aprender.\n• Dê espaço para ele trabalhar uma correção de cada vez.\n• Ajude a equilibrar treino, escola e descanso.\n• Mantenha a postura positiva na bancada: apoio sim, comentários negativos sobre árbitros ou colegas não.\n• Fale com a Academia pelos canais formais: gestao.vizelgolfe@gmail.com · 962 013 432.",
+  "turma": "grupo-iii-desenvolvimento"
+ },
+ {
+  "chave": "iv-treino",
+  "tipo": "metodo",
+  "titulo": "Grupo IV — Performance: o que vamos trabalhar",
+  "texto": "GRUPO IV — PERFORMANCE · 15 a 16 anos\nObjetivo: preparar para a competição federada.\n\nO QUE VAMOS TRABALHAR\n• Planeamento do treino por ciclos competitivos\n• Análise de vídeo e biomecânica do swing\n• Preparação mental avançada\n• Treino físico específico, nutrição e recuperação\n\nSessões de 90–120 min · máx. 3 jovens por monitor\n\nCOMO É UMA SESSÃO\n1. Ativação (10 min): aquecimento físico e rotina mental\n2. Técnica foco (25–40 min): exercício específico do ciclo quinzenal\n3. Jogo real (15–30 min): aplicação em contexto de jogo\n4. Revisão (5–10 min): feedback individual e coletivo",
+  "turma": "grupo-iv-performance"
+ },
+ {
+  "chave": "iv-dicas",
+  "tipo": "tecnica",
+  "titulo": "Grupo IV — Performance: dicas pro",
+  "texto": "As dicas dos treinadores para quem prepara a competição federada.\n\n• CICLOS COMPETITIVOS: planeia o treino por ciclos de preparação, competição e recuperação. Define com o monitor o objetivo de cada ciclo.\n• VÍDEO E BIOMECÂNICA: a análise de vídeo mostra o que não se sente. Vê com o monitor o plano do swing, o ritmo e o que o corpo faz no impacto. Só se grava com autorização do encarregado de educação.\n• PREPARAÇÃO MENTAL AVANÇADA: rotina de competição, respiração, visualização do buraco completo e resposta ao erro.\n• FÍSICO E RECUPERAÇÃO: aquece antes e alonga depois. Dorme o suficiente (a maioria dos jovens desta idade precisa de 8 a 10 horas), hidrata-te e come de forma equilibrada. Se tiveres dor ou lesão, avisa logo o monitor.\n• DIA DE COMPETIÇÃO: chega cedo, reconhece a pista, aquece e mantém a tua rotina. O score é sempre o real.\n• REPRESENTAR A ACADEMIA: dentro e fora das pistas, e também nas redes sociais.\n• ESCOLA PRIMEIRO: o rendimento escolar é sempre prioridade.",
+  "turma": "grupo-iv-performance"
+ },
+ {
+  "chave": "iv-familias",
+  "tipo": "aviso",
+  "titulo": "Grupo IV — Performance: para as famílias",
+  "texto": "Aos 15 e 16 anos o jovem já treina como atleta, e precisa de si como retaguarda.\n\n• Apoie a organização do tempo: escola, treino, descanso e vida social.\n• Ajude com o sono e a alimentação, que contam tanto como o treino.\n• Deixe a técnica e o plano de treino com o monitor.\n• Nos dias de competição, ofereça calma e confiança. Evite dar instruções à beira da pista.\n• Seja um exemplo de respeito e fair play, também nas redes sociais.\n• Comunique com a Academia pelos canais formais: gestao.vizelgolfe@gmail.com · 962 013 432.",
+  "turma": "grupo-iv-performance"
  }
 ];
