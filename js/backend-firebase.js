@@ -19,6 +19,7 @@ const auth = getAuth(app);
 auth.languageCode = 'pt';
 const db = getFirestore(app);
 const storage = getStorage(app);
+const CLOUDINARY_CLOUD = 'zupgt8we', CLOUDINARY_PRESET = 'Academia';
 
 // Converte Timestamps do Firestore em milissegundos (recursivo)
 function plain(v) {
@@ -137,7 +138,7 @@ export const backend = {
     const q = query(collection(db, 'turmas', turmaId, 'conteudos'), orderBy('criadoEm', 'desc'));
     return (await getDocs(q)).docs.map(snapToObj);
   },
-  async fileUrl(path) { return getDownloadURL(ref(storage, path)); },
+  async fileUrl(path) { if (/^https:\/\//.test(path)) return path; return getDownloadURL(ref(storage, path)); },
 
   // ── Administração ─────────────────────────────────────────
   async adminListUsers() {
@@ -177,13 +178,20 @@ export const backend = {
     return id;
   },
   async adminDeleteConteudo(turmaId, id, ficheiros) {
-    for (const f of (ficheiros || [])) { try { await deleteObject(ref(storage, f.path)); } catch (e) { /* já não existe */ } }
+    for (const f of (ficheiros || [])) { try { if (!/^https:\/\//.test(f.path)) await deleteObject(ref(storage, f.path)); } catch (e) { /* já não existe */ } }
     await deleteDoc(doc(db, 'turmas', turmaId, 'conteudos', id));
   },
+  // Ficheiros vão para o Cloudinary (gratuito, sem cartão). Guarda-se o endereço https como "path".
   async adminUpload(turmaId, file) {
-    const path = `turmas/${turmaId}/${Date.now()}-${slug(file.name)}`;
-    await uploadBytes(ref(storage, path), file, { contentType: file.type });
-    return { path, nome: file.name, tipo: file.type, tamanho: file.size };
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', CLOUDINARY_PRESET);
+    let r, j = null;
+    try { r = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/auto/upload', { method: 'POST', body: fd }); }
+    catch (e) { throw new Error('Falha no envio: sem ligação à internet.'); }
+    try { j = await r.json(); } catch (e) { /* sem corpo */ }
+    if (!r.ok || !j || !j.secure_url) throw new Error('Falha no envio do ficheiro' + (j && j.error && j.error.message ? ': ' + j.error.message : '.'));
+    return { path: j.secure_url, nome: file.name, tipo: file.type, tamanho: file.size };
   },
-  async adminDeleteFile(path) { try { await deleteObject(ref(storage, path)); } catch (e) { /* ignorar */ } }
+  async adminDeleteFile(path) { try { if (!/^https:\/\//.test(path)) await deleteObject(ref(storage, path)); } catch (e) { /* ignorar */ } }
 };

@@ -11,7 +11,7 @@ let tab = 'pedidos';
 let ultimoAprovado = null;
 let filtroFam = 'aprovado';
 let turmaConteudos = 'geral';
-const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 
 init();
 
@@ -382,7 +382,7 @@ function formConteudo(c, holder) {
     el('div', { class: 'field' }, el('label', { for: 'c-tipo' }, 'Tipo'), tipo), aviso,
     el('div', { class: 'field' }, el('label', { for: 'c-tit' }, 'Título'), titulo),
     el('div', { class: 'field' }, el('label', { for: 'c-txt' }, 'Texto'), texto),
-    el('div', { class: 'field' }, el('label', { for: 'c-files' }, 'Adicionar ficheiros (fotos JPG/PNG/WEBP ou PDF, máx. 20 MB cada)'), fich),
+    el('div', { class: 'field' }, el('label', { for: 'c-files' }, 'Adicionar ficheiros (fotos JPG/PNG/WEBP ou PDF, máx. 10 MB cada)'), fich),
     manter.length ? listaF : null, prog,
     el('div', { style: 'display:flex;gap:10px;margin-top:10px' }, btn, el('button', { class: 'btn ghost', type: 'button', onclick: () => holder.replaceChildren() }, 'Cancelar')));
   f.addEventListener('submit', async ev => {
@@ -390,7 +390,7 @@ function formConteudo(c, holder) {
     if (titulo.value.trim().length < 2) { toast('Indica o título.', 'err'); return; }
     const novos = [...fich.files];
     for (const n of novos) {
-      if (n.size > MAX_BYTES) { toast('"' + n.name + '" excede 20 MB.', 'err'); return; }
+      if (n.size > MAX_BYTES) { toast('"' + n.name + '" excede 10 MB.', 'err'); return; }
       if (!/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(n.type)) { toast('"' + n.name + '": só são aceites fotos JPG, PNG, WEBP, GIF ou PDF.', 'err'); return; }
     }
     btn.disabled = true;
