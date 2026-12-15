@@ -7,6 +7,7 @@ const hdr = $('#hdr-actions');
 let B = null, me = null;
 let users = [], turmas = [], pre = [];
 let filtroPre = 'ativas';
+let filtroGrupo = '';
 let tab = 'pedidos';
 let ultimoAprovado = null;
 let filtroFam = 'aprovado';
@@ -93,9 +94,17 @@ function vPedidos() {
   return box;
 }
 
+const GRUPO_TURMA = { I: 'grupo-i-descoberta', II: 'grupo-ii-iniciacao', III: 'grupo-iii-desenvolvimento', IV: 'grupo-iv-performance' };
+const grupoPorIdade = i => isNaN(i) ? null : i <= 9 ? 'I' : i <= 12 ? 'II' : i <= 14 ? 'III' : 'IV';
+const mesmoEmail = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
 function cartaoPedido(u) {
+  const preDele = pre.filter(p => mesmoEmail(p.email, u.email) && p.estado !== 'arquivado');
+  const sugeridas = new Set();
+  preDele.forEach(p => { if (GRUPO_TURMA[p.grupo]) sugeridas.add(GRUPO_TURMA[p.grupo]); });
+  (u.filhos || []).forEach(f => { const g = grupoPorIdade(idadeDe(f.nascimento)); if (g) sugeridas.add(GRUPO_TURMA[g]); });
   const checks = el('div', { class: 'checks' }, turmasEscolhiveis().map(t =>
-    el('label', {}, el('input', { type: 'checkbox', value: t.id }), t.nome || t.id)));
+    el('label', {}, el('input', { type: 'checkbox', value: t.id, checked: sugeridas.has(t.id) }), t.nome || t.id)));
   const filhos = (u.filhos || []).map(f => {
     const i = idadeDe(f.nascimento);
     return el('div', {}, '⛳ ', el('strong', {}, f.nome), ' · ' + fmtNasc(f.nascimento) + (isNaN(i) ? '' : ' (' + i + ' anos)'));
@@ -126,7 +135,9 @@ function cartaoPedido(u) {
         el('span', { class: 'tag ' + (c.fotos ? 'ok' : 'info') }, c.fotos ? 'Fotos autorizadas' : 'Fotos NÃO autorizadas'),
         el('span', { class: 'tag info' }, 'Consentimento v' + (c.versao || '—') + ' · ' + fmtData(c.aceiteEm))),
       el('div', {}, filhos),
-      el('div', { class: 'lbl', style: 'margin-top:12px' }, 'Atribuir à(s) turma(s)'),
+      preDele.length ? el('div', { style: 'margin:8px 0' }, preDele.map(p => el('span', { class: 'tag ok', style: 'margin-right:6px' },
+        'Pré-inscrição VG-' + (String(p.id) + 'XXXXXX').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() + ' · ' + p.idade + ' anos · ' + (GRUPOS_NOME[p.grupo] || p.grupo)))) : null,
+      el('div', { class: 'lbl', style: 'margin-top:12px' }, 'Atribuir à(s) turma(s)' + (sugeridas.size ? ' (já sugerida pela idade — confirma)' : '')),
       checks),
     el('div', { class: 'acts' }, btnOk, btnNo));
 }
@@ -142,11 +153,17 @@ function vPreinsc() {
   const filtros = el('div', { class: 'pills' });
   [['ativas', 'Por tratar'], ['todas', 'Todas'], ['arquivado', 'Arquivadas']].forEach(([k, l]) =>
     filtros.append(el('button', { class: 'pill', 'aria-pressed': String(filtroPre === k), onclick: () => { filtroPre = k; desenhar(); } }, l)));
+  const ativas = pre.filter(p => p.estado !== 'arquivado');
+  const gf = el('div', { class: 'pills' });
+  [['', 'Todos os grupos (' + ativas.length + ')']].concat(['I', 'II', 'III', 'IV'].map(g => [g, 'Grupo ' + g + ' (' + ativas.filter(p => p.grupo === g).length + ')'])).forEach(([k, l]) =>
+    gf.append(el('button', { class: 'pill', 'aria-pressed': String(filtroGrupo === k), onclick: () => { filtroGrupo = k; desenhar(); } }, l)));
+  box.append(gf);
   const exp = el('button', { class: 'btn ghost sm', onclick: exportarPreinsc }, 'Exportar CSV');
   box.append(el('div', { class: 'toolbar' }, filtros, exp));
   let lst = pre;
   if (filtroPre === 'ativas') lst = pre.filter(p => p.estado === 'novo' || p.estado === 'contactado');
   else if (filtroPre === 'arquivado') lst = pre.filter(p => p.estado === 'arquivado');
+  if (filtroGrupo) lst = lst.filter(p => p.grupo === filtroGrupo);
   if (!lst.length) { box.append(el('div', { class: 'empty' }, 'Sem pré-inscrições nesta vista.')); return box; }
   const list = el('div', { class: 'list' });
   lst.forEach(p => list.append(cartaoPre(p)));
