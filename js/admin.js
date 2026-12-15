@@ -8,6 +8,7 @@ let B = null, me = null;
 let users = [], turmas = [], pre = [];
 let filtroPre = 'ativas';
 let filtroGrupo = '';
+let turmaAberta = null;
 let tab = 'pedidos';
 let ultimoAprovado = null;
 let filtroFam = 'aprovado';
@@ -66,7 +67,7 @@ const pendentes = () => users.filter(u => u.estado === 'pendente');
 function desenhar() {
   const tabs = el('div', { class: 'tabs', role: 'tablist' });
   const defs = [['pedidos', 'Pedidos', pendentes().length], ['preinsc', 'Pré-inscrições', pre.filter(p => p.estado === 'novo').length], ['familias', 'Famílias', 0], ['turmas', 'Turmas', 0], ['conteudos', 'Conteúdos', 0]];
-  defs.forEach(([k, l, n]) => tabs.append(el('button', { class: 'tab', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; desenhar(); } },
+  defs.forEach(([k, l, n]) => tabs.append(el('button', { class: 'tab', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; turmaAberta = null; desenhar(); } },
     l, n ? el('span', { class: 'badge' }, String(n)) : null)));
   const corpo = tab === 'pedidos' ? vPedidos() : tab === 'preinsc' ? vPreinsc() : tab === 'familias' ? vFamilias() : tab === 'turmas' ? vTurmas() : vConteudos();
   setApp(el('h1', {}, 'Painel de administração'), tabs, corpo);
@@ -252,7 +253,70 @@ function vFamilias() {
 }
 
 // ── Turmas ────────────────────────────────────────────────────
+function vAlunosTurma(t) {
+  const box = el('div');
+  const grupo = Object.keys(GRUPO_TURMA).find(g => GRUPO_TURMA[g] === t.id) || null;
+  const fam = users.filter(u => u.estado === 'aprovado' && (t.id === 'geral' || (u.turmas || []).includes(t.id)));
+  const pais = fam.filter(u => u.perfil !== 'treinador');
+  const trein = fam.filter(u => u.perfil === 'treinador');
+  const comConta = new Set(fam.map(u => String(u.email || '').trim().toLowerCase()));
+  const semConta = grupo ? pre.filter(p => p.grupo === grupo && p.estado !== 'arquivado' && !comConta.has(String(p.email || '').trim().toLowerCase())) : [];
+  const nAlunos = pais.reduce((n, u) => n + Math.max((u.filhos || []).length, 1), 0);
+  const refPre = p => 'VG-' + (String(p.id) + 'XXXXXX').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase();
+
+  const exp = el('button', { class: 'btn ghost sm', onclick: () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const L = [['Turma', 'Aluno', 'Idade', 'Encarregado', 'Email', 'Telemóvel', 'Situação'].map(q).join(';')];
+    pais.forEach(u => (u.filhos && u.filhos.length ? u.filhos : [{ nome: '(educando não indicado)' }]).forEach(f =>
+      L.push([t.nome || t.id, f.nome, f.nascimento ? idadeDe(f.nascimento) : '', u.nome, u.email, u.telefone || '', 'Com conta'].map(q).join(';'))));
+    semConta.forEach(p => L.push([t.nome || t.id, '(pré-inscrição ' + refPre(p) + ')', p.idade, p.nome, p.email, p.telefone, 'Só pré-inscrição'].map(q).join(';')));
+    const blob = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'turma-' + t.id + '.csv' });
+    document.body.append(a); a.click(); a.remove();
+  } }, 'Exportar lista (CSV)');
+  box.append(el('div', { class: 'toolbar' }, el('button', { class: 'btn ghost sm', onclick: () => { turmaAberta = null; desenhar(); } }, '← Voltar às turmas'), exp));
+  box.append(el('h2', { style: 'margin:8px 0' }, t.nome || t.id),
+    el('div', { class: 'meta', style: 'margin-bottom:12px' }, [t.escalao, t.horario, t.local, t.treinador].filter(Boolean).join(' · ')));
+
+  const secao = (tit, n) => el('div', { class: 'lbl', style: 'margin:16px 0 8px' }, tit + ' (' + n + ')');
+  box.append(secao('Alunos com conta aprovada', nAlunos));
+  if (!pais.length) box.append(el('div', { class: 'empty' }, 'Ainda não há famílias aprovadas nesta turma.'));
+  const l1 = el('div', { class: 'list' });
+  pais.forEach(u => {
+    const fl = u.filhos && u.filhos.length ? u.filhos : [null];
+    fl.forEach(f => {
+      const i = f ? idadeDe(f.nascimento) : NaN;
+      l1.append(el('div', { class: 'item' },
+        el('div', {}, el('h3', {}, f ? ('⛳ ' + f.nome) : '⛳ (educando ainda não indicado)'),
+          el('div', { class: 'meta' }, (isNaN(i) ? '' : i + ' anos · ') + 'Encarregado: ' + u.nome + ' · ' + u.email + ' · ' + (u.telefone || 'sem telemóvel'))),
+        t.id === 'geral' ? null : el('div', { class: 'acts' }, el('button', { class: 'btn danger sm', onclick: async () => {
+          if (!confirm('Tirar a família de ' + u.nome + ' da turma ' + (t.nome || t.id) + '?')) return;
+          try { await B.adminUpdateUser(u.id, { turmas: (u.turmas || []).filter(x => x !== t.id) }); toast('Retirada da turma.'); await recarregar(false); } catch (e) { toast(erroPT(e), 'err'); }
+        } }, 'Tirar da turma'))));
+    });
+  });
+  box.append(l1);
+  if (grupo) {
+    box.append(secao('Pré-inscritos deste grupo, ainda sem conta', semConta.length));
+    box.append(nota('info', 'São os jovens que se pré-inscreveram com idade deste grupo. Quando o encarregado criar conta com o mesmo email, aprovas em Pedidos e passam para a lista acima.'));
+    const l2 = el('div', { class: 'list' });
+    semConta.forEach(p => l2.append(el('div', { class: 'item' }, el('div', {},
+      el('h3', {}, 'Jovem com ' + p.idade + ' anos'),
+      el('div', { class: 'meta' }, refPre(p) + ' · Encarregado: ' + p.nome + ' · ' + p.email + ' · ' + p.telefone),
+      el('div', { style: 'margin-top:6px' }, el('span', { class: 'tag ' + (p.estado === 'confirmado' ? 'ok' : 'warn') }, ESTADOS_PRE[p.estado] || p.estado))))));
+    box.append(l2);
+  }
+  if (trein.length) {
+    box.append(secao('Treinadores com acesso', trein.length));
+    const l3 = el('div', { class: 'list' });
+    trein.forEach(u => l3.append(el('div', { class: 'item' }, el('div', {}, el('h3', {}, u.nome), el('div', { class: 'meta' }, u.email + ' · ' + (u.telefone || 'sem telemóvel'))))));
+    box.append(l3);
+  }
+  return box;
+}
+
 function vTurmas() {
+  if (turmaAberta) { const tt = turmas.find(x => x.id === turmaAberta); if (tt) return vAlunosTurma(tt); turmaAberta = null; }
   const box = el('div');
   if (!turmas.some(t => t.id === 'geral')) {
     box.append(nota('info', el('strong', {}, 'Falta a turma "Geral". '), 'É a secção visível a todas as famílias aprovadas (avisos, regras, documentos RGPD). ',
@@ -275,6 +339,12 @@ function vTurmas() {
     } catch (e) { toast(erroPT(e), 'err'); }
   } }, 'Criar os 4 grupos (I a IV)') : null;
   box.append(el('div', { class: 'toolbar' }, el('button', { class: 'btn', onclick: () => formHolder.replaceChildren(formTurma(null, formHolder)) }, '+ Nova turma'), btnGrupos), formHolder);
+  const nA = t => {
+    const g = Object.keys(GRUPO_TURMA).find(k => GRUPO_TURMA[k] === t.id);
+    const fam = users.filter(u => u.estado === 'aprovado' && u.perfil !== 'treinador' && (t.id === 'geral' || (u.turmas || []).includes(t.id)));
+    const em = new Set(fam.map(u => String(u.email || '').trim().toLowerCase()));
+    return fam.reduce((n, u) => n + Math.max((u.filhos || []).length, 1), 0) + (g ? pre.filter(p => p.grupo === g && p.estado !== 'arquivado' && !em.has(String(p.email || '').trim().toLowerCase())).length : 0);
+  };
   const list = el('div', { class: 'list' });
   turmas.forEach(t => {
     const n = users.filter(u => u.estado === 'aprovado' && (t.id === 'geral' || (u.turmas || []).includes(t.id))).length;
@@ -283,6 +353,7 @@ function vTurmas() {
         el('div', { class: 'meta' }, [t.escalao, t.horario, t.local, t.treinador].filter(Boolean).join(' · ') || 'Sem detalhes'),
         el('div', { class: 'meta' }, n + ' família(s) com acesso · id: ' + t.id)),
       el('div', { class: 'acts' },
+        el('button', { class: 'btn sm', onclick: () => { turmaAberta = t.id; desenhar(); window.scrollTo({ top: 0 }); } }, 'Ver alunos (' + nA(t) + ')'),
         el('button', { class: 'btn ghost sm', onclick: () => { formHolder.replaceChildren(formTurma(t, formHolder)); formHolder.scrollIntoView({ behavior: 'smooth' }); } }, 'Editar'),
         el('button', { class: 'btn danger sm', onclick: async () => {
           if (!confirm('Apagar a turma "' + (t.nome || t.id) + '" e TODOS os seus conteúdos e ficheiros?')) return;
