@@ -32,6 +32,7 @@
     $$('[data-i18n]').forEach(function (el) { var v = I18N[l][el.getAttribute('data-i18n')]; if (v !== undefined) el.textContent = v; });
     $$('[data-i18n-html]').forEach(function (el) { var v = I18N[l][el.getAttribute('data-i18n-html')]; if (v !== undefined) el.innerHTML = v; });
     $$('[data-i18n-ph]').forEach(function (el) { var v = I18N[l][el.getAttribute('data-i18n-ph')]; if (v !== undefined) el.placeholder = v; });
+    $$('[data-i18n-alt]').forEach(function (el) { var v = I18N[l][el.getAttribute('data-i18n-alt')]; if (v !== undefined) el.setAttribute('alt', v); });
     renderFinder(); renderSugg(); renderShare(); tick();
     window.VG.onLang.forEach(function (f) { try { f(l); } catch (e) {} });
   }

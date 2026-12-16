@@ -346,3 +346,11 @@ footer{background:var(--navy-deep);color:rgba(255,255,255,.7);padding:56px 0 22p
  #print-sheet .ps-start{font-size:16px;margin-top:10px}
  #print-sheet .ps-foot{margin-top:24px;font-size:13px;border-top:2px solid #0d1b4b;padding-top:8px}
 }
+
+/* Equipamento */
+.eq{background:linear-gradient(180deg,#fff,var(--ivory));border-top:1px solid rgba(200,151,42,.35)}
+.eq-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eq-note{margin:14px 0 26px;font-weight:600;color:var(--muted);font-size:.98rem}
+.eq-fig{margin:0;border-radius:20px;overflow:hidden;border:2px solid var(--gold);box-shadow:var(--shadow);max-width:470px;justify-self:center;background:var(--navy)}
+.eq-fig img{display:block;width:100%;height:auto}
+@media(max-width:900px){.eq-grid{grid-template-columns:1fr;gap:34px}.eq-fig{max-width:420px}}
